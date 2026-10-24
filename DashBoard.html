@@ -4,298 +4,374 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- fav icons -->
+    <title>Admin Panel | Dashboard</title>
+    <!-- Font Awesome icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Bootstrap Link -->
+    <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
-    <!-- charts  -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <title>Dash Board</title>
+    <!-- Charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
     <style>
         :root {
             --sidebar-width: 260px;
+            --topbar-height: 64px;
+            --brand: #4f46e5;
+            --brand-soft: #eef0ff;
+            --page: #f4f6fb;
         }
 
-        body {
-            min-height: 100vh;
-        }
+        html { scroll-behavior: smooth; }
+        body { background: var(--page); min-height: 100vh; }
+        [id] { scroll-margin-top: calc(var(--topbar-height) + 16px); }
 
-        .sidebar {
-            width: var(--sidebar-width);
-            position: fixed;
-            top: 0;
-            bottom: 0;
-            left: 0;
-            padding: 1rem;
-            overflow-y: auto;
-            border-right: 1px solid rgba(0, 0, 0, .1);
+        /* ---------- sidebar ---------- */
+        .sidebar { background: #fff; --bs-offcanvas-width: var(--sidebar-width); }
+        .sidebar .brand { font-weight: 800; font-size: 1.35rem; color: #1b1f3b; text-decoration: none; }
+        .sidebar .brand i { color: var(--brand); }
+        .sidebar .nav-link {
+            display: flex; align-items: center; gap: 0.9rem;
+            padding: 0.7rem 1rem;
+            border-radius: 10px;
+            color: #4b5068;
+            font-weight: 600;
+        }
+        .sidebar .nav-link i { width: 1.3rem; text-align: center; }
+        .sidebar .nav-link:hover { background: var(--brand-soft); color: var(--brand); }
+        .sidebar .nav-link.active { background: var(--brand); color: #fff; }
+
+        /* ---------- top bar ---------- */
+        .topbar {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1030;
+            height: var(--topbar-height);
             background: #fff;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+            display: flex; align-items: center; gap: 12px;
+            padding: 0 16px;
+        }
+        .topbar .search { flex: 1; max-width: 560px; }
+        .avatar {
+            width: 38px; height: 38px; border-radius: 50%;
+            background: var(--brand); color: #fff;
+            display: grid; place-items: center;
+            font-weight: 700; flex: none;
         }
 
-        .search-box {
-            margin-left: var(--sidebar-width);
-        }
-
-        .main {
-            margin-left: var(--sidebar-width);
-            margin-top: 50px;
-        }
-
-        @media (max-width: 768px) {
-            :root {
-                --sidebar-width: 0px;
-            }
-
+        /* ---------- layout: phones/tablets use the slide-in menu ---------- */
+        .main { padding: calc(var(--topbar-height) + 20px) 16px 24px; }
+        @media (min-width: 992px) {
             .sidebar {
-                display: none;
+                position: fixed; top: 0; bottom: 0; left: 0;
+                width: var(--sidebar-width);
+                border-right: 1px solid rgba(0, 0, 0, 0.08);
+                overflow-y: auto;
             }
-
-            .search-box {
-                margin-left: 0;
-            }
-
-            .main {
-                margin-left: 0;
-            }
+            .topbar { left: var(--sidebar-width); }
+            .main { margin-left: var(--sidebar-width); padding-inline: 28px; }
         }
+
+        /* ---------- content ---------- */
+        .panel { background: #fff; border: 0; border-radius: 16px; box-shadow: 0 4px 16px rgba(27, 31, 59, 0.07); }
+        .section-title { font-size: 1.35rem; font-weight: 700; margin-bottom: 1rem; }
+        .stat-icon {
+            width: 48px; height: 48px; border-radius: 12px;
+            display: grid; place-items: center;
+            background: var(--brand-soft); color: var(--brand);
+            font-size: 1.2rem; flex: none;
+        }
+        .stat-value { font-size: 1.8rem; font-weight: 800; line-height: 1.1; color: #1b1f3b; }
+        .chart-box { position: relative; height: 280px; }
+        .table thead th { white-space: nowrap; }
+        .table td, .table th { vertical-align: middle; }
+        .btn-brand { background: var(--brand); border-color: var(--brand); color: #fff; }
+        .btn-brand:hover, .btn-brand:focus { background: #4038c9; border-color: #4038c9; color: #fff; }
+        .form-control:focus, .form-select:focus { border-color: var(--brand); box-shadow: 0 0 0 0.2rem rgba(79, 70, 229, 0.18); }
+        :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+        @media (max-width: 575.98px) {
+            .stat-value { font-size: 1.5rem; }
+            .chart-box { height: 240px; }
+        }
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
     </style>
 </head>
 
-<body>
-    <!-- Sidebar -->
-    <div class="w3-sidebar w3-light-grey w3-bar-block sidebar bg-secondary-subtle">
-        <a class="nav-link text-decoration-none fs-3 ms-4 mt-4" href="#">
-            <h2>Admin Panel</h2>
-        </a>
-        <hr>
-        <nav class="nav flex-column gap-1 ms-3">
-            <a class="nav-link active d-flex align-items-center text-dark" href="#Dashboard"> Dashboard Overview</a>
-            <a href="#charts" class="nav-link d-flex align-items-center gap-4"><i class="fa-solid fa-chart-column"></i>
-                Charts</a>
-            <a href="#Table" class="nav-link d-flex align-items-center gap-4"><i class="fa-solid fa-table-cells"></i>
-                Table</a>
-            <a href="#Foam" class="nav-link d-flex align-items-center gap-4"><i class="fa-solid fa-file-waveform"></i>
-                Form</a>
-            <a href="#Dashboard" class="nav-link d-flex align-items-center gap-4"><i class="fa-solid fa-users"></i>
-                Users</a>
-            <a href="#Dashboard" class="nav-link d-flex align-items-center gap-4"><i class="fa-solid fa-inbox"></i>
-                Inbox</a>
-        </nav>
-        <hr>
-        <!-- <div class="small text-secondary gap-3 ms-3">
-            <div class="mb-1 "><i class="fa-thin fa-circle-check"></i>BootStrap 5</div>
-            <div class="mb-1 "><i class="fa-thin fa-circle-check"></i>Responsive</div>
-            <div class="mb-1 "><i class="fa-thin fa-circle-check"></i>Single File</div>
-        </div> -->
-    </div>
+<body data-bs-spy="scroll" data-bs-target="#sidebarNav" data-bs-offset="100" tabindex="0">
 
-    <!-- Top bar -->
-    <header>
-        <div class="input-group fixed-top border p-2 search-box">
-            <span class="input-group-text bg-secondary-subtle "><i class="fa-brands fa-searchengin "></i></span>
-            <input class="form-control " type="text" placeholder="Search..." aria-label="Search">
+    <!-- ================= SIDEBAR (slide-in menu on phones and tablets) ================= -->
+    <aside class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar" aria-labelledby="sidebarLabel">
+        <div class="d-flex align-items-center justify-content-between p-3 pt-4 px-4">
+            <a class="brand" id="sidebarLabel" href="#Dashboard"><i class="fa-solid fa-gauge-high me-2" aria-hidden="true"></i>Admin Panel</a>
+            <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close menu"></button>
         </div>
+        <hr class="mt-0">
+        <nav class="nav flex-column gap-1 px-3" id="sidebarNav" aria-label="Main">
+            <a class="nav-link" href="#Dashboard"><i class="fa-solid fa-house" aria-hidden="true"></i>Overview</a>
+            <a class="nav-link" href="#charts"><i class="fa-solid fa-chart-column" aria-hidden="true"></i>Charts</a>
+            <a class="nav-link" href="#Table"><i class="fa-solid fa-table-cells" aria-hidden="true"></i>Orders</a>
+            <a class="nav-link" href="#Form"><i class="fa-solid fa-user-plus" aria-hidden="true"></i>Add user</a>
+        </nav>
+    </aside>
+
+    <!-- ================= TOP BAR ================= -->
+    <header class="topbar">
+        <button class="btn btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar"
+            aria-controls="sidebar" aria-label="Open menu"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+        <div class="input-group search">
+            <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></span>
+            <input class="form-control" type="search" id="searchInput" placeholder="Search orders..." aria-label="Search orders">
+        </div>
+        <div class="ms-auto avatar" title="Admin" aria-hidden="true">A</div>
     </header>
 
-    <!-- main content -->
-    <div class="main p-2 overflow-auto">
-        <div class="p-3" id="Dashboard">
-            <h2>Dashboard Overview</h2>
+    <!-- ================= MAIN ================= -->
+    <main class="main">
+
+        <!-- Overview -->
+        <section id="Dashboard" class="mb-4">
+            <h1 class="section-title">Dashboard overview</h1>
             <div class="row g-3">
-                <div class="col-12 col-sm-6 col-lg-4">
-                    <div class="card h-100 shadow">
-                        <div class="card-body">
-                            <h5 class="card-title text-secondary">Total Users</h5>
-                            <p class="card-text">12,345</p>
-                            <p class="text-success">2.1% this week</p>
+                <div class="col-12 col-sm-6 col-xl-4">
+                    <div class="card panel h-100">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <div class="stat-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></div>
+                            <div>
+                                <div class="text-secondary fw-semibold">Total users</div>
+                                <div class="stat-value">12,345</div>
+                                <div class="text-success small fw-semibold"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> 2.1% this week</div>
+                            </div>
                         </div>
                     </div>
                 </div>
-
-                <div class="col-12 col-sm-6 col-lg-4">
-                    <div class="card h-100 shadow">
-                        <div class="card-body">
-                            <h5 class="card-title text-secondary">Revenue</h5>
-                            <p class="card-text">$48,920</p>
-                            <p class="text-success">4.8% M/M</p>
+                <div class="col-12 col-sm-6 col-xl-4">
+                    <div class="card panel h-100">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <div class="stat-icon"><i class="fa-solid fa-dollar-sign" aria-hidden="true"></i></div>
+                            <div>
+                                <div class="text-secondary fw-semibold">Revenue</div>
+                                <div class="stat-value">$48,920</div>
+                                <div class="text-success small fw-semibold"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> 4.8% month on month</div>
+                            </div>
                         </div>
                     </div>
                 </div>
-
-                <div class="col-12 col-sm-6 col-lg-4">
-                    <div class="card h-100 shadow">
-                        <div class="card-body">
-                            <h5 class="card-title text-secondary">New Orders</h5>
-                            <p class="card-text">1,284</p>
-                            <p class="text-danger">0.9% today</p>
+                <div class="col-12 col-sm-6 col-xl-4">
+                    <div class="card panel h-100">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <div class="stat-icon"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i></div>
+                            <div>
+                                <div class="text-secondary fw-semibold">New orders</div>
+                                <div class="stat-value">1,284</div>
+                                <div class="text-danger small fw-semibold"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i> 0.9% today</div>
+                            </div>
                         </div>
                     </div>
-                </div>
-            </div>
-        </div>
-        <section class="p-3">
-            <h2 id="charts">Charts</h2>
-            <div class="row row-cols-1 row-cols-md-2 g-3">
-                <div class="col bg-white">
-                    <canvas id="myLineChart" height="180"></canvas>
-                </div>
-                <div class="col bg-white">
-                    <canvas id="myLineChat" height="180"></canvas>
                 </div>
             </div>
         </section>
 
-        <!-- Tables -->
-        <div class="p-3" id="Table">
-            <h2>Table</h2>
-            <table class="table table-striped">
-                <thead>
-                    <tr class="table-dark">
-                        <th scope="col">#</th>
-                        <th scope="col">Customer</th>
-                        <th scope="col">Product</th>
-                        <th scope="col">Amount</th>
-                        <th scope="col">Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <th scope="row">1001</th>
-                        <td>Jane Cooper</td>
-                        <td>Premium Plan</td>
-                        <td>$150.00</td>
-                        <td class="text-success">Paid</td>
-                    </tr>
-                    <tr>
-                        <th scope="row">1002</th>
-                        <td>Wade Warren</td>
-                        <td>Thornton</td>
-                        <td>$99.00</td>
-                        <td class="text-warning">Pending</td>
-                    </tr>
-                    <tr>
-                        <th scope="row">1003</th>
-                        <td>John Howard</td>
-                        <td>Starter Plan</td>
-                        <td>$199.00</td>
-                        <td class="text-danger">Failed</td>
-                    </tr>
-                    <tr>
-                        <th scope="row">1004</th>
-                        <td>Esther Cooper</td>
-                        <td>Construction</td>
-                        <td>$49.00</td>
-                        <td class="text-success">Paid</td>
-                    </tr>
-                    <tr>
-                        <th scope="row">1005</th>
-                        <td>John Doe</td>
-                        <td>Addon Pack</td>
-                        <td>$23.00</td>
-                        <td class="text-danger">Failed</td>
-                    <tr>
-                        <th scope="row">1006</th>
-                        <td>Albert Flores</td>
-                        <td>Premium Pack</td>
-                        <td>$40.00</td>
-                        <td class="text-warning">Pending</td>
-                    </tr>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <!-- Foams -->
-        <div class="p-3 ms-3 bg-secondary-subtle" id="Foam">
-            <h2>Foam</h2>
-            <form>
-                <div class="row g-3 ">
-                    <div class="col-md-6">
-                        <label for="name" class="form-label">Name</label>
-                        <input type="text" id="name" class="form-control" required>
-                        <div class="invalid-feedback">Please provide a name.</div>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="email" class="form-label">Email</label>
-                        <input type="email" id="email" class="form-control" placeholder="name@example.com" required>
-                        <div class="invalid-feedback">Please enter a valid email.</div>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="role" class="form-label">Role</label>
-                        <select id="role" class="form-select" required>
-                            <option selected disabled value="">Choose...</option>
-                            <option>Admin</option>
-                            <option>Editor</option>
-                            <option>Viewer</option>
-                        </select>
-                        <div class="invalid-feedback">Please select a role.</div>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="status" class="form-label">Status</label>
-                        <div class="form-check form-switch mt-2">
-                            <input class="form-check-input" type="checkbox" id="status" checked>
-                            <label class="form-check-label" for="status">Active</label>
+        <!-- Charts -->
+        <section id="charts" class="mb-4">
+            <h2 class="section-title">Charts</h2>
+            <div class="row g-3">
+                <div class="col-12 col-lg-6">
+                    <div class="card panel h-100">
+                        <div class="card-body">
+                            <h3 class="h6 text-secondary mb-3">Revenue, January to June</h3>
+                            <div class="chart-box"><canvas id="lineChart" role="img" aria-label="Line chart of revenue from January to June"></canvas></div>
                         </div>
                     </div>
-                    <div class="col-12">
-                        <label for="desc" class="form-label">Description</label>
-                        <textarea id="desc" class="form-control" rows="3" placeholder="Short description..."></textarea>
-                    </div>
-                    <div class="col-12 d-flex gap-2">
-                        <button class="btn btn-primary" type="submit"><i class="bi bi-save me-1"></i>Save</button>
-                        <button class="btn btn-outline-secondary" type="reset">Reset</button>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <div class="card panel h-100">
+                        <div class="card-body">
+                            <h3 class="h6 text-secondary mb-3">Revenue, July to December</h3>
+                            <div class="chart-box"><canvas id="barChart" role="img" aria-label="Bar chart of revenue from July to December"></canvas></div>
+                        </div>
                     </div>
                 </div>
-            </form>
-        </div>
-        <!-- Footer -->
-        <div class="p-4">
-            <p class="text-center text-primary-emphasis">© 2025 Admin Panel·</p>
-        </div>
+            </div>
+        </section>
 
-    </div>
+        <!-- Orders table -->
+        <section id="Table" class="mb-4">
+            <h2 class="section-title">Orders</h2>
+            <div class="card panel">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="ordersTable">
+                        <thead class="table-dark">
+                            <tr>
+                                <th scope="col">#</th>
+                                <th scope="col">Customer</th>
+                                <th scope="col">Product</th>
+                                <th scope="col">Amount</th>
+                                <th scope="col">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><th scope="row">1001</th><td>Jane Cooper</td><td>Premium Plan</td><td>$150.00</td><td><span class="badge rounded-pill text-bg-success">Paid</span></td></tr>
+                            <tr><th scope="row">1002</th><td>Wade Warren</td><td>Thornton</td><td>$99.00</td><td><span class="badge rounded-pill text-bg-warning">Pending</span></td></tr>
+                            <tr><th scope="row">1003</th><td>John Howard</td><td>Starter Plan</td><td>$199.00</td><td><span class="badge rounded-pill text-bg-danger">Failed</span></td></tr>
+                            <tr><th scope="row">1004</th><td>Esther Cooper</td><td>Construction</td><td>$49.00</td><td><span class="badge rounded-pill text-bg-success">Paid</span></td></tr>
+                            <tr><th scope="row">1005</th><td>John Doe</td><td>Addon Pack</td><td>$23.00</td><td><span class="badge rounded-pill text-bg-danger">Failed</span></td></tr>
+                            <tr><th scope="row">1006</th><td>Albert Flores</td><td>Premium Pack</td><td>$40.00</td><td><span class="badge rounded-pill text-bg-warning">Pending</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-center text-secondary py-4 mb-0 d-none" id="noResults">No orders match your search.</p>
+            </div>
+        </section>
+
+        <!-- Form -->
+        <section id="Form" class="mb-4">
+            <h2 class="section-title">Add user</h2>
+            <div class="card panel">
+                <div class="card-body p-3 p-md-4">
+                    <form id="userForm" novalidate>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="name" class="form-label fw-semibold">Name</label>
+                                <input type="text" id="name" class="form-control" autocomplete="name" required>
+                                <div class="invalid-feedback">Please provide a name.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="email" class="form-label fw-semibold">Email</label>
+                                <input type="email" id="email" class="form-control" placeholder="name@example.com" autocomplete="email" required>
+                                <div class="invalid-feedback">Please enter a valid email.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="role" class="form-label fw-semibold">Role</label>
+                                <select id="role" class="form-select" required>
+                                    <option selected disabled value="">Choose...</option>
+                                    <option>Admin</option>
+                                    <option>Editor</option>
+                                    <option>Viewer</option>
+                                </select>
+                                <div class="invalid-feedback">Please select a role.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <span class="form-label fw-semibold d-block">Status</span>
+                                <div class="form-check form-switch mt-2">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="status" checked>
+                                    <label class="form-check-label" for="status">Active</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label for="desc" class="form-label fw-semibold">Description</label>
+                                <textarea id="desc" class="form-control" rows="3" placeholder="Short description..."></textarea>
+                            </div>
+                            <div class="col-12 d-flex flex-column flex-sm-row gap-2">
+                                <button class="btn btn-brand px-4" type="submit"><i class="fa-solid fa-floppy-disk me-2" aria-hidden="true"></i>Save</button>
+                                <button class="btn btn-outline-secondary px-4" type="reset" id="resetBtn">Reset</button>
+                            </div>
+                        </div>
+                        <div class="alert alert-success mt-3 mb-0 d-none" id="formStatus" role="status"></div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <footer class="py-3">
+            <p class="text-center text-secondary mb-0">&copy; 2025 Admin Panel</p>
+        </footer>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous"></script>
     <script>
-        const ctx = document.getElementById('myLineChart');
+        // ----- Charts -----
+        var BRAND = '#4f46e5';
+        var money = function (v) { return '$' + Number(v).toLocaleString(); };
+        var baseOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: function (c) { return ' Revenue: ' + money(c.parsed.y); } } }
+            },
+            scales: {
+                y: { beginAtZero: true, ticks: { callback: money }, grid: { color: 'rgba(0,0,0,0.06)' } },
+                x: { grid: { display: false } }
+            }
+        };
 
-        new Chart(ctx, {
+        new Chart(document.getElementById('lineChart'), {
             type: 'line',
             data: {
                 labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
                 datasets: [{
                     label: 'Revenue',
                     data: [1200, 1900, 3000, 2500, 3200, 2800],
-                    borderColor: 'blue',
-                    backgroundColor: 'lightblue',
-                    tension: 0.3
+                    borderColor: BRAND,
+                    backgroundColor: 'rgba(79, 70, 229, 0.12)',
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 4,
+                    pointBackgroundColor: BRAND
                 }]
             },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: { y: { beginAtZero: true } }
-            }
+            options: baseOptions
         });
 
-
-        const chart2 = document.getElementById('myLineChat');
-
-        new Chart(chart2, {
+        new Chart(document.getElementById('barChart'), {
             type: 'bar',
             data: {
                 labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
                 datasets: [{
                     label: 'Revenue',
                     data: [2000, 1000, 2500, 3200, 900, 2800],
-                    backgroundColor: 'blue',
-                    tension: 0.3
+                    backgroundColor: BRAND,
+                    borderRadius: 8,
+                    maxBarThickness: 44
                 }]
             },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: { y: { beginAtZero: true } }
+            options: baseOptions
+        });
+
+        // ----- Close the slide-in menu after choosing a link -----
+        var sidebar = document.getElementById('sidebar');
+        sidebar.querySelectorAll('.nav-link').forEach(function (link) {
+            link.addEventListener('click', function () {
+                var oc = bootstrap.Offcanvas.getInstance(sidebar);
+                if (oc) oc.hide();
+            });
+        });
+
+        // ----- Search filters the orders table -----
+        var searchInput = document.getElementById('searchInput');
+        var rows = document.querySelectorAll('#ordersTable tbody tr');
+        var noResults = document.getElementById('noResults');
+        searchInput.addEventListener('input', function () {
+            var q = searchInput.value.trim().toLowerCase();
+            var shown = 0;
+            rows.forEach(function (row) {
+                var match = row.textContent.toLowerCase().indexOf(q) !== -1;
+                row.classList.toggle('d-none', !match);
+                if (match) shown++;
+            });
+            noResults.classList.toggle('d-none', shown !== 0);
+        });
+
+        // ----- Form validation (front end only) -----
+        var form = document.getElementById('userForm');
+        var formStatus = document.getElementById('formStatus');
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            formStatus.classList.add('d-none');
+            if (!form.checkValidity()) {
+                form.classList.add('was-validated');
+                return;
             }
+            // TODO: send the form data to your backend here.
+            var message = 'Saved. ' + document.getElementById('name').value.trim() + ' was added as ' + document.getElementById('role').value + '.';
+            form.reset(); // the reset handler below hides the message, so show it afterwards
+            formStatus.textContent = message;
+            formStatus.classList.remove('d-none');
+        });
+        form.addEventListener('reset', function () {
+            form.classList.remove('was-validated');
+            formStatus.classList.add('d-none');
         });
     </script>
 </body>
